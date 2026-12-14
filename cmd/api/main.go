@@ -82,7 +82,7 @@ func main() {
 	router.Use(metricsCollector.Middleware())
 
 	// Setup routes
-	routes.Setup(router, handler, cfg, metricsCollector, healthAgg)
+	routes.Setup(router, handler, cfg, healthAgg)
 
 	// Start server with graceful shutdown
 	appLogger.Info("Public API ready", "port", cfg.ServiceConfig.Port, "environment", os.Getenv("ENVIRONMENT"))

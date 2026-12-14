@@ -38,10 +38,10 @@ public-api/
 │   └── api/              # Application entrypoint
 ├── internal/
 │   ├── config/           # Configuration
-│   ├── database/         # Database connection
 │   ├── handlers/         # HTTP handlers
 │   ├── models/           # Data models
-│   └── repository/       # Data access layer
+│   ├── repository/       # Data access layer
+│   └── routes/           # Route definitions
 └── docs/                 # Swagger documentation
 ```
 
@@ -55,22 +55,11 @@ docker compose up -d
 
 ### Local Development
 
-1. Copy environment file:
+1. Generate `.env` from `.env.example` with the shared credentials:
 
 ```bash
-cp .env.example .env
-```
-
-1. Update `.env` with your configuration:
-
-```env
-PORT=8082
-DB_HOST=localhost
-DB_PORT=5432
-DB_USER=portfolio_public
-DB_PASSWORD=portfolio_public_dev_pass
-DB_NAME=portfolio
-FILES_API_URL=http://localhost:8085/api/v1
+# From infrastructure directory
+task env:sync
 ```
 
 1. Start infrastructure (if not running):
@@ -139,6 +128,7 @@ Base URL: `http://localhost:8082/api/v1`
 ### Health Check
 
 - `GET /health` - Service health status
+- `GET /livez` - Liveness, answers 200 without checking dependencies
 
 ### Public Endpoints
 
@@ -148,7 +138,6 @@ Base URL: `http://localhost:8082/api/v1`
 - `GET /skills` - List all skills grouped by type
 - `GET /experience` - List work experience
 - `GET /certifications` - List certifications
-- `GET /miniatures` - List all miniature projects
 - `GET /miniatures/projects/:id` - Get miniature project details
 - `GET /miniatures/themes` - List miniature painting themes
 - `GET /miniatures/themes/:id` - Get theme details with miniature projects
