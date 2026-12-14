@@ -2,7 +2,6 @@ package routes
 
 import (
 	"github.com/GunarsK-portfolio/portfolio-common/health"
-	"github.com/GunarsK-portfolio/portfolio-common/metrics"
 	common "github.com/GunarsK-portfolio/portfolio-common/middleware"
 	"github.com/GunarsK-portfolio/public-api/docs"
 	"github.com/GunarsK-portfolio/public-api/internal/config"
@@ -13,7 +12,7 @@ import (
 	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
-func Setup(router *gin.Engine, handler *handlers.Handler, cfg *config.Config, metricsCollector *metrics.Metrics, healthAgg *health.Aggregator) {
+func Setup(router *gin.Engine, handler *handlers.Handler, cfg *config.Config, healthAgg *health.Aggregator) {
 	// Security middleware with CORS validation (read-only public access)
 	securityMiddleware := common.NewSecurityMiddleware(
 		cfg.AllowedOrigins,
@@ -23,8 +22,9 @@ func Setup(router *gin.Engine, handler *handlers.Handler, cfg *config.Config, me
 	)
 	router.Use(securityMiddleware.Apply())
 
-	// Health check
+	// Health and liveness checks
 	router.GET("/health", healthAgg.Handler())
+	router.GET(health.LivenessPath, health.LivenessHandler())
 
 	// Metrics
 	router.GET("/metrics", gin.WrapH(promhttp.Handler()))
