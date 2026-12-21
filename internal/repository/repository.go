@@ -13,7 +13,7 @@ type Repository interface {
 	GetAllCertifications(ctx context.Context) ([]models.Certification, error)
 	GetAllSkills(ctx context.Context) ([]models.Skill, error)
 	GetAllProjects(ctx context.Context) ([]models.PortfolioProject, error)
-	GetProjectBySlug(ctx context.Context, slug string) (*models.PortfolioProject, error)
+	GetProjectByID(ctx context.Context, id int64) (*models.PortfolioProject, error)
 	GetAllMiniatureProjects(ctx context.Context) ([]models.MiniatureProject, error)
 	GetMiniatureProjectByID(ctx context.Context, id int64) (*models.MiniatureProject, error)
 	GetAllMiniatureThemes(ctx context.Context) ([]models.MiniatureTheme, error)

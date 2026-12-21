@@ -325,7 +325,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/projects/{slug}": {
+        "/projects/{id}": {
             "get": {
                 "description": "Get detailed information about a specific portfolio project",
                 "produces": [
@@ -334,12 +334,12 @@ const docTemplate = `{
                 "tags": [
                     "projects"
                 ],
-                "summary": "Get portfolio project by slug",
+                "summary": "Get portfolio project by ID",
                 "parameters": [
                     {
-                        "type": "string",
-                        "description": "Project slug",
-                        "name": "slug",
+                        "type": "integer",
+                        "description": "Project ID",
+                        "name": "id",
                         "in": "path",
                         "required": true
                     }
@@ -349,6 +349,15 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/github_com_GunarsK-portfolio_public-api_internal_models.PortfolioProject"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
                         }
                     },
                     "404": {
@@ -895,7 +904,6 @@ const docTemplate = `{
         "github_com_GunarsK-portfolio_public-api_internal_models.PortfolioProject": {
             "type": "object",
             "required": [
-                "slug",
                 "title"
             ],
             "properties": {
@@ -964,10 +972,6 @@ const docTemplate = `{
                 "role": {
                     "type": "string"
                 },
-                "slug": {
-                    "type": "string",
-                    "maxLength": 100
-                },
                 "startDate": {
                     "type": "string"
                 },
@@ -1000,9 +1004,6 @@ const docTemplate = `{
                 "avatarFileId": {
                     "type": "integer"
                 },
-                "bio": {
-                    "type": "string"
-                },
                 "createdAt": {
                     "type": "string"
                 },
@@ -1014,10 +1015,6 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "integer"
-                },
-                "interests": {
-                    "type": "string",
-                    "maxLength": 200
                 },
                 "linkedin": {
                     "type": "string"
@@ -1031,9 +1028,14 @@ const docTemplate = `{
                 "phone": {
                     "type": "string"
                 },
-                "specialty": {
-                    "type": "string",
-                    "maxLength": 200
+                "resumeFile": {
+                    "$ref": "#/definitions/github_com_GunarsK-portfolio_portfolio-common_models.StorageFile"
+                },
+                "resumeFileId": {
+                    "type": "integer"
+                },
+                "tagline": {
+                    "type": "string"
                 },
                 "title": {
                     "type": "string"

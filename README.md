@@ -20,7 +20,7 @@ RESTful API for public portfolio content access.
 - **Language**: Go 1.27.5
 - **Framework**: Gin
 - **Database**: PostgreSQL (GORM)
-- **Storage**: Files API (for images)
+- **Storage**: Files API (for images/documents)
 - **Documentation**: Swagger/OpenAPI
 
 ## Prerequisites
@@ -134,7 +134,7 @@ Base URL: `http://localhost:8082/api/v1`
 
 - `GET /profile` - Get profile information
 - `GET /projects` - List all projects
-- `GET /projects/:slug` - Get project details
+- `GET /projects/:id` - Get project details
 - `GET /skills` - List all skills grouped by type
 - `GET /experience` - List work experience
 - `GET /certifications` - List certifications

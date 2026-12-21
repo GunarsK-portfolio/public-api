@@ -28,7 +28,6 @@ const (
 	testCompanyName    = "Acme Corp"
 	testPosition       = "Senior Developer"
 	testProjectName    = "Portfolio Website"
-	testProjectSlug    = "portfolio-website"
 	testMiniatureName  = "Space Marine Captain"
 	testMiniatureTheme = "Warhammer 40K"
 )
@@ -43,7 +42,7 @@ type mockRepository struct {
 	getAllCertificationsFunc    func(ctx context.Context) ([]models.Certification, error)
 	getAllSkillsFunc            func(ctx context.Context) ([]models.Skill, error)
 	getAllProjectsFunc          func(ctx context.Context) ([]models.PortfolioProject, error)
-	getProjectBySlugFunc        func(ctx context.Context, slug string) (*models.PortfolioProject, error)
+	getProjectByIDFunc          func(ctx context.Context, id int64) (*models.PortfolioProject, error)
 	getAllMiniatureProjectsFunc func(ctx context.Context) ([]models.MiniatureProject, error)
 	getMiniatureProjectByIDFunc func(ctx context.Context, id int64) (*models.MiniatureProject, error)
 	getAllMiniatureThemesFunc   func(ctx context.Context) ([]models.MiniatureTheme, error)
@@ -85,9 +84,9 @@ func (m *mockRepository) GetAllProjects(ctx context.Context) ([]models.Portfolio
 	return nil, errors.New("not implemented")
 }
 
-func (m *mockRepository) GetProjectBySlug(ctx context.Context, slug string) (*models.PortfolioProject, error) {
-	if m.getProjectBySlugFunc != nil {
-		return m.getProjectBySlugFunc(ctx, slug)
+func (m *mockRepository) GetProjectByID(ctx context.Context, id int64) (*models.PortfolioProject, error) {
+	if m.getProjectByIDFunc != nil {
+		return m.getProjectByIDFunc(ctx, id)
 	}
 	return nil, errors.New("not implemented")
 }
@@ -145,8 +144,6 @@ func createTestProfile() models.Profile {
 		FullName:  testProfileName,
 		Title:     testProfileTitle,
 		Bio:       "Experienced software engineer",
-		Specialty: "Backend services",
-		Interests: "Miniature painting",
 		Email:     "john@example.com",
 		CreatedAt: time.Now(),
 		UpdatedAt: time.Now(),
@@ -193,7 +190,6 @@ func createTestProject() models.PortfolioProject {
 	return models.PortfolioProject{
 		ID:          1,
 		Title:       testProjectName,
-		Slug:        testProjectSlug,
 		Description: "A portfolio website built with Vue and Go",
 		CreatedAt:   time.Now(),
 		UpdatedAt:   time.Now(),
@@ -274,21 +270,13 @@ func TestGetProfile_Success(t *testing.T) {
 		t.Errorf("GetProfile() status = %d, want %d", w.Code, http.StatusOK)
 	}
 
-	var result map[string]any
+	var result models.Profile
 	if err := json.Unmarshal(w.Body.Bytes(), &result); err != nil {
 		t.Fatalf("Failed to unmarshal response: %v", err)
 	}
 
-	want := map[string]string{
-		"name":      testProfileName,
-		"bio":       expectedProfile.Bio,
-		"specialty": expectedProfile.Specialty,
-		"interests": expectedProfile.Interests,
-	}
-	for key, value := range want {
-		if result[key] != value {
-			t.Errorf("GetProfile() %s = %v, want %s", key, result[key], value)
-		}
+	if result.FullName != testProfileName {
+		t.Errorf("GetProfile() name = %s, want %s", result.FullName, testProfileName)
 	}
 }
 
@@ -556,23 +544,23 @@ func TestGetProjects_RepositoryError(t *testing.T) {
 	}
 }
 
-func TestGetProjectBySlug_Success(t *testing.T) {
+func TestGetProjectByID_Success(t *testing.T) {
 	handler, mockRepo := setupTestHandler(t)
 	router := setupTestRouter(t)
-	router.GET("/projects/:slug", handler.GetProjectBySlug)
+	router.GET("/projects/:id", handler.GetProjectByID)
 
 	expectedProject := createTestProject()
-	mockRepo.getProjectBySlugFunc = func(ctx context.Context, slug string) (*models.PortfolioProject, error) {
-		if slug != testProjectSlug {
+	mockRepo.getProjectByIDFunc = func(ctx context.Context, id int64) (*models.PortfolioProject, error) {
+		if id != 1 {
 			return nil, gorm.ErrRecordNotFound
 		}
 		return &expectedProject, nil
 	}
 
-	w := performRequest(t, router, "GET", "/projects/"+testProjectSlug, nil)
+	w := performRequest(t, router, "GET", "/projects/1", nil)
 
 	if w.Code != http.StatusOK {
-		t.Errorf("GetProjectBySlug() status = %d, want %d", w.Code, http.StatusOK)
+		t.Errorf("GetProjectByID() status = %d, want %d", w.Code, http.StatusOK)
 	}
 
 	var result models.PortfolioProject
@@ -580,40 +568,52 @@ func TestGetProjectBySlug_Success(t *testing.T) {
 		t.Fatalf("Failed to unmarshal response: %v", err)
 	}
 
-	if result.Slug != testProjectSlug {
-		t.Errorf("GetProjectBySlug() slug = %s, want %s", result.Slug, testProjectSlug)
+	if result.Title != testProjectName {
+		t.Errorf("GetProjectByID() title = %s, want %s", result.Title, testProjectName)
 	}
 }
 
-func TestGetProjectBySlug_NotFound(t *testing.T) {
+func TestGetProjectByID_NotFound(t *testing.T) {
 	handler, mockRepo := setupTestHandler(t)
 	router := setupTestRouter(t)
-	router.GET("/projects/:slug", handler.GetProjectBySlug)
+	router.GET("/projects/:id", handler.GetProjectByID)
 
-	mockRepo.getProjectBySlugFunc = func(ctx context.Context, slug string) (*models.PortfolioProject, error) {
+	mockRepo.getProjectByIDFunc = func(ctx context.Context, id int64) (*models.PortfolioProject, error) {
 		return nil, gorm.ErrRecordNotFound
 	}
 
-	w := performRequest(t, router, "GET", "/projects/unknown", nil)
+	w := performRequest(t, router, "GET", "/projects/999", nil)
 
 	if w.Code != http.StatusNotFound {
-		t.Errorf("GetProjectBySlug() status = %d, want %d", w.Code, http.StatusNotFound)
+		t.Errorf("GetProjectByID() status = %d, want %d", w.Code, http.StatusNotFound)
 	}
 }
 
-func TestGetProjectBySlug_RepositoryError(t *testing.T) {
+func TestGetProjectByID_InvalidID(t *testing.T) {
+	handler, _ := setupTestHandler(t)
+	router := setupTestRouter(t)
+	router.GET("/projects/:id", handler.GetProjectByID)
+
+	w := performRequest(t, router, "GET", "/projects/invalid", nil)
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("GetProjectByID() status = %d, want %d", w.Code, http.StatusBadRequest)
+	}
+}
+
+func TestGetProjectByID_RepositoryError(t *testing.T) {
 	handler, mockRepo := setupTestHandler(t)
 	router := setupTestRouter(t)
-	router.GET("/projects/:slug", handler.GetProjectBySlug)
+	router.GET("/projects/:id", handler.GetProjectByID)
 
-	mockRepo.getProjectBySlugFunc = func(ctx context.Context, slug string) (*models.PortfolioProject, error) {
+	mockRepo.getProjectByIDFunc = func(ctx context.Context, id int64) (*models.PortfolioProject, error) {
 		return nil, errors.New("database error")
 	}
 
-	w := performRequest(t, router, "GET", "/projects/"+testProjectSlug, nil)
+	w := performRequest(t, router, "GET", "/projects/1", nil)
 
 	if w.Code != http.StatusInternalServerError {
-		t.Errorf("GetProjectBySlug() status = %d, want %d", w.Code, http.StatusInternalServerError)
+		t.Errorf("GetProjectByID() status = %d, want %d", w.Code, http.StatusInternalServerError)
 	}
 }
 
@@ -916,6 +916,7 @@ func TestInvalidIDFormats(t *testing.T) {
 	handler, _ := setupTestHandler(t)
 	router := setupTestRouter(t)
 
+	router.GET("/projects/:id", handler.GetProjectByID)
 	router.GET("/miniatures/:id", handler.GetMiniatureByID)
 	router.GET("/miniatures/themes/:id", handler.GetMiniatureThemeByID)
 
@@ -927,6 +928,10 @@ func TestInvalidIDFormats(t *testing.T) {
 		path      string
 		invalidID string
 	}{
+		{"project with string ID", "/projects/", "abc"},
+		{"project with float ID", "/projects/", "1.5"},
+		{"project with overflow ID", "/projects/", "99999999999999999999"},
+		{"project with whitespace", "/projects/", " "},
 		{"miniature with string ID", "/miniatures/", "xyz"},
 		{"miniature with float ID", "/miniatures/", "3.14"},
 		{"miniature with special chars", "/miniatures/", "!@#"},
