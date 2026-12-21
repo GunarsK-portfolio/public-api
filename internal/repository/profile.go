@@ -12,15 +12,12 @@ func (r *repository) GetProfile(ctx context.Context) (*models.Profile, error) {
 	var profile models.Profile
 	err := r.db.WithContext(ctx).
 		Preload("AvatarFile").
-		Preload("ResumeFile").
 		First(&profile).Error
 	if err != nil {
 		return nil, fmt.Errorf("failed to get profile: %w", err)
 	}
 
-	// Populate file URLs using helper
 	utils.PopulateFileURL(profile.AvatarFile, r.filesAPIURL)
-	utils.PopulateFileURL(profile.ResumeFile, r.filesAPIURL)
 
 	return &profile, nil
 }

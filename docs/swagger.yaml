@@ -364,6 +364,9 @@ definitions:
         type: string
       role:
         type: string
+      slug:
+        maxLength: 100
+        type: string
       startDate:
         type: string
       teamSize:
@@ -377,6 +380,7 @@ definitions:
       updatedAt:
         type: string
     required:
+    - slug
     - title
     type: object
   github_com_GunarsK-portfolio_public-api_internal_models.Profile:
@@ -385,6 +389,8 @@ definitions:
         $ref: '#/definitions/github_com_GunarsK-portfolio_portfolio-common_models.StorageFile'
       avatarFileId:
         type: integer
+      bio:
+        type: string
       createdAt:
         type: string
       email:
@@ -393,6 +399,9 @@ definitions:
         type: string
       id:
         type: integer
+      interests:
+        maxLength: 200
+        type: string
       linkedin:
         type: string
       location:
@@ -401,11 +410,8 @@ definitions:
         type: string
       phone:
         type: string
-      resumeFile:
-        $ref: '#/definitions/github_com_GunarsK-portfolio_portfolio-common_models.StorageFile'
-      resumeFileId:
-        type: integer
-      tagline:
+      specialty:
+        maxLength: 200
         type: string
       title:
         type: string
@@ -676,15 +682,15 @@ paths:
       summary: Get all portfolio projects
       tags:
       - projects
-  /projects/{id}:
+  /projects/{slug}:
     get:
       description: Get detailed information about a specific portfolio project
       parameters:
-      - description: Project ID
+      - description: Project slug
         in: path
-        name: id
+        name: slug
         required: true
-        type: integer
+        type: string
       produces:
       - application/json
       responses:
@@ -692,12 +698,6 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/github_com_GunarsK-portfolio_public-api_internal_models.PortfolioProject'
-        "400":
-          description: Bad Request
-          schema:
-            additionalProperties:
-              type: string
-            type: object
         "404":
           description: Not Found
           schema:
@@ -710,7 +710,7 @@ paths:
             additionalProperties:
               type: string
             type: object
-      summary: Get portfolio project by ID
+      summary: Get portfolio project by slug
       tags:
       - projects
   /skills:

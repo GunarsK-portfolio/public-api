@@ -37,7 +37,7 @@ func Setup(router *gin.Engine, handler *handlers.Handler, cfg *config.Config, he
 		v1.GET("/certifications", handler.GetCertifications)
 		v1.GET("/skills", handler.GetSkills)
 		v1.GET("/projects", handler.GetProjects)
-		v1.GET("/projects/:id", handler.GetProjectByID)
+		v1.GET("/projects/:slug", handler.GetProjectBySlug)
 		v1.GET("/miniatures/themes", handler.GetMiniatureThemes)
 		v1.GET("/miniatures/themes/:id", handler.GetMiniatureThemeByID)
 		v1.GET("/miniatures/projects/:id", handler.GetMiniatureByID)
