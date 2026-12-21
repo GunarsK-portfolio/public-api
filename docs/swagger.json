@@ -319,7 +319,7 @@
                 }
             }
         },
-        "/projects/{id}": {
+        "/projects/{slug}": {
             "get": {
                 "description": "Get detailed information about a specific portfolio project",
                 "produces": [
@@ -328,12 +328,12 @@
                 "tags": [
                     "projects"
                 ],
-                "summary": "Get portfolio project by ID",
+                "summary": "Get portfolio project by slug",
                 "parameters": [
                     {
-                        "type": "integer",
-                        "description": "Project ID",
-                        "name": "id",
+                        "type": "string",
+                        "description": "Project slug",
+                        "name": "slug",
                         "in": "path",
                         "required": true
                     }
@@ -343,15 +343,6 @@
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/github_com_GunarsK-portfolio_public-api_internal_models.PortfolioProject"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
                         }
                     },
                     "404": {
@@ -898,6 +889,7 @@
         "github_com_GunarsK-portfolio_public-api_internal_models.PortfolioProject": {
             "type": "object",
             "required": [
+                "slug",
                 "title"
             ],
             "properties": {
@@ -966,6 +958,10 @@
                 "role": {
                     "type": "string"
                 },
+                "slug": {
+                    "type": "string",
+                    "maxLength": 100
+                },
                 "startDate": {
                     "type": "string"
                 },
@@ -998,6 +994,9 @@
                 "avatarFileId": {
                     "type": "integer"
                 },
+                "bio": {
+                    "type": "string"
+                },
                 "createdAt": {
                     "type": "string"
                 },
@@ -1009,6 +1008,10 @@
                 },
                 "id": {
                     "type": "integer"
+                },
+                "interests": {
+                    "type": "string",
+                    "maxLength": 200
                 },
                 "linkedin": {
                     "type": "string"
@@ -1022,14 +1025,9 @@
                 "phone": {
                     "type": "string"
                 },
-                "resumeFile": {
-                    "$ref": "#/definitions/github_com_GunarsK-portfolio_portfolio-common_models.StorageFile"
-                },
-                "resumeFileId": {
-                    "type": "integer"
-                },
-                "tagline": {
-                    "type": "string"
+                "specialty": {
+                    "type": "string",
+                    "maxLength": 200
                 },
                 "title": {
                     "type": "string"

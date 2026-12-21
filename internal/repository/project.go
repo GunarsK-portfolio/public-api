@@ -11,54 +11,49 @@ import (
 
 func (r *repository) GetAllProjects(ctx context.Context) ([]models.PortfolioProject, error) {
 	var projects []models.PortfolioProject
-	err := r.db.WithContext(ctx).
-		Preload("ImageFile").
-		Preload("Technologies", func(db *gorm.DB) *gorm.DB {
-			return db.Preload("SkillType").Order("portfolio.skills.display_order ASC")
-		}).
+	err := r.projectQuery(ctx).
 		Order("featured DESC, display_order ASC, start_date DESC").
 		Find(&projects).Error
 	if err != nil {
 		return nil, fmt.Errorf("failed to get all projects: %w", err)
 	}
 
-	// Populate Technology.Type field and image URLs
 	for i := range projects {
-		// Populate image URL using helper
-		utils.PopulateFileURL(projects[i].ImageFile, r.filesAPIURL)
-
-		// Populate technology types
-		for j := range projects[i].Technologies {
-			if projects[i].Technologies[j].SkillType != nil {
-				projects[i].Technologies[j].Type = projects[i].Technologies[j].SkillType.Name
-			}
-		}
+		r.populateProject(&projects[i])
 	}
 
 	return projects, nil
 }
 
-func (r *repository) GetProjectByID(ctx context.Context, id int64) (*models.PortfolioProject, error) {
+func (r *repository) GetProjectBySlug(ctx context.Context, slug string) (*models.PortfolioProject, error) {
 	var project models.PortfolioProject
-	err := r.db.WithContext(ctx).
+	err := r.projectQuery(ctx).
+		Where("slug = ?", slug).
+		First(&project).Error
+	if err != nil {
+		return nil, fmt.Errorf("failed to get project by slug %q: %w", slug, err)
+	}
+
+	r.populateProject(&project)
+
+	return &project, nil
+}
+
+// projectQuery preloads a project's image and its technologies in display order
+func (r *repository) projectQuery(ctx context.Context) *gorm.DB {
+	return r.db.WithContext(ctx).
 		Preload("ImageFile").
 		Preload("Technologies", func(db *gorm.DB) *gorm.DB {
 			return db.Preload("SkillType").Order("portfolio.skills.display_order ASC")
-		}).
-		First(&project, id).Error
-	if err != nil {
-		return nil, fmt.Errorf("failed to get project by id %d: %w", id, err)
-	}
+		})
+}
 
-	// Populate image URL using helper
+// populateProject fills the image URL and each technology's type name
+func (r *repository) populateProject(project *models.PortfolioProject) {
 	utils.PopulateFileURL(project.ImageFile, r.filesAPIURL)
-
-	// Populate Technology.Type field
-	for j := range project.Technologies {
-		if project.Technologies[j].SkillType != nil {
-			project.Technologies[j].Type = project.Technologies[j].SkillType.Name
+	for i := range project.Technologies {
+		if project.Technologies[i].SkillType != nil {
+			project.Technologies[i].Type = project.Technologies[i].SkillType.Name
 		}
 	}
-
-	return &project, nil
 }
